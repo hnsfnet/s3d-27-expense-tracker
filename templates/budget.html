@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}预算设置 - 个人记账本{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>预算设置</h2>
+        <p class="text-muted">设置每个分类的月度预算上限</p>
+    </div>
+    <div class="col-md-4 d-flex align-items-center justify-content-end">
+        <form action="{{ url_for('budget') }}" method="GET" class="d-flex">
+            <select class="form-select me-2" name="month" onchange="this.form.submit()">
+                {% for m in months %}
+                    <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>
+                        {{ m.replace('-', '年') }}月
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">🎯 {{ selected_month.replace('-', '年') }}月 预算设置</h5>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('budget', month=selected_month) }}" method="POST">
+            <div class="row g-3">
+                {% for item in budget_data %}
+                    <div class="col-md-4">
+                        <div class="card h-100 border-light">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-2">
+                                    {% if item.category == '餐饮' %}
+                                        <span class="display-6 me-2">🍜</span>
+                                    {% elif item.category == '交通' %}
+                                        <span class="display-6 me-2">🚗</span>
+                                    {% elif item.category == '购物' %}
+                                        <span class="display-6 me-2">🛒</span>
+                                    {% elif item.category == '娱乐' %}
+                                        <span class="display-6 me-2">🎮</span>
+                                    {% elif item.category == '住房' %}
+                                        <span class="display-6 me-2">🏠</span>
+                                    {% else %}
+                                        <span class="display-6 me-2">📦</span>
+                                    {% endif %}
+                                    <h6 class="mb-0">{{ item.category }}</h6>
+                                </div>
+                                <div class="input-group">
+                                    <span class="input-group-text">¥</span>
+                                    <input type="number" step="0.01" min="0" class="form-control"
+                                           name="budget_{{ item.category }}"
+                                           value="{{ "%.2f"|format(item.limit_amount) }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="mt-4 text-center">
+                <button type="submit" class="btn btn-primary btn-lg px-5">
+                    💾 保存预算
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">💡 默认预算参考</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-0">
+            首次设置时会使用默认预算作为参考，你可以根据自己的实际情况调整。
+            设置完成后，在月度汇总页面可以查看每个分类的支出是否超支。
+        </p>
+    </div>
+</div>
+{% endblock %}

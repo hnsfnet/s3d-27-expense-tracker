@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}CSV导入 - 个人记账本{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>CSV 导入</h2>
+        <p class="text-muted">批量导入历史记账数据</p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">📤 上传 CSV 文件</h5>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('import_csv') }}" method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="csvFile" class="form-label">选择 CSV 文件</label>
+                <input type="file" class="form-control" id="csvFile" name="csv_file" accept=".csv" required>
+                <div class="form-text">文件编码请使用 UTF-8，确保包含日期、金额、分类三列</div>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                📥 开始导入
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">📋 CSV 格式说明</h5>
+    </div>
+    <div class="card-body">
+        <p class="mb-3">CSV 文件需要包含以下列（列名可以灵活匹配）：</p>
+        <ul class="mb-4">
+            <li><strong>日期</strong> - 支持 YYYY-MM-DD 或 YYYY-MM-DD HH:MM 格式</li>
+            <li><strong>金额</strong> - 数字，支持小数点后两位，如 12.50</li>
+            <li><strong>分类</strong> - 必须是预设分类之一：餐饮、交通、购物、娱乐、住房、其他</li>
+            <li><strong>备注</strong> - 可选，文字描述</li>
+        </ul>
+        <h6 class="mb-2">示例：</h6>
+        <div class="bg-light p-3 rounded font-monospace small">
+            日期,金额,分类,备注<br>
+            2026-06-01,12.50,餐饮,早餐<br>
+            2026-06-02,35.00,交通,打车去公司<br>
+            2026-06-03,299.00,购物,买衣服
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">⚠️ 注意事项</h5>
+    </div>
+    <div class="card-body">
+        <ul class="mb-0">
+            <li>导入时会对每一行进行校验，校验不通过的行会被跳过并提示原因</li>
+            <li>金额必须大于 0，且为有效数字</li>
+            <li>分类必须是系统预设的 6 个分类之一</li>
+            <li>日期格式不正确的记录会被跳过</li>
+            <li>已存在的记录不会被自动去重，请注意避免重复导入</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
