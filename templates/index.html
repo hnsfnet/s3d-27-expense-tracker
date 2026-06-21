@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}支出流水 - 个人记账本{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>支出流水</h2>
+        <p class="text-muted">最近 50 笔支出，总计：<span class="text-danger fw-bold">¥{{ "%.2f"|format(total) }}</span></p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">✏️ 记一笔</h5>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('add_expense') }}" method="POST" class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label">金额 (¥)</label>
+                <input type="number" step="0.01" min="0.01" class="form-control" name="amount" placeholder="12.50" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">分类</label>
+                <select class="form-select" name="category" required>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">备注</label>
+                <input type="text" class="form-control" name="note" placeholder="比如：午餐、打车...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">时间</label>
+                <input type="datetime-local" class="form-control" name="spent_at" value="{{ now }}">
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">添加</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">📋 支出记录</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if expenses %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 12%">时间</th>
+                            <th style="width: 12%">金额</th>
+                            <th style="width: 12%">分类</th>
+                            <th>备注</th>
+                            <th style="width: 10%">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exp in expenses %}
+                        <tr>
+                            <td class="text-muted small">
+                                {{ exp.spent_at.replace('T', ' ') }}
+                            </td>
+                            <td class="text-danger fw-bold">
+                                ¥{{ "%.2f"|format(exp.amount) }}
+                            </td>
+                            <td>
+                                {% if exp.category == '餐饮' %}
+                                    <span class="badge bg-danger">🍜 {{ exp.category }}</span>
+                                {% elif exp.category == '交通' %}
+                                    <span class="badge bg-info">🚗 {{ exp.category }}</span>
+                                {% elif exp.category == '购物' %}
+                                    <span class="badge bg-warning text-dark">🛒 {{ exp.category }}</span>
+                                {% elif exp.category == '娱乐' %}
+                                    <span class="badge bg-success">🎮 {{ exp.category }}</span>
+                                {% elif exp.category == '住房' %}
+                                    <span class="badge bg-secondary">🏠 {{ exp.category }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">📦 {{ exp.category }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ exp.note or '-' }}</td>
+                            <td>
+                                <form action="{{ url_for('delete_expense', expense_id=exp.id) }}" method="POST" onsubmit="return confirm('确定删除这笔记录吗？');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <p class="text-muted mb-0">还没有支出记录，开始记第一笔吧！</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

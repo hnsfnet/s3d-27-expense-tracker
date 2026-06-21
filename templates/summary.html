@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}月度汇总 - 个人记账本{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>月度汇总</h2>
+        <p class="text-muted">按分类查看每月支出情况</p>
+    </div>
+    <div class="col-md-4 d-flex align-items-center justify-content-end">
+        <form action="{{ url_for('summary') }}" method="GET" class="d-flex">
+            <select class="form-select me-2" name="month" onchange="this.form.submit()">
+                {% for m in months %}
+                    <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>
+                        {{ m.replace('-', '年') }}月
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+{% if selected_month %}
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">📊 {{ selected_month.replace('-', '年') }}月 支出统计</h5>
+        </div>
+        <div class="card-body">
+            <h3 class="text-center mb-0">
+                总支出：<span class="text-danger fw-bold">¥{{ "%.2f"|format(monthly_total) }}</span>
+            </h3>
+        </div>
+    </div>
+
+    {% if summary_data %}
+        <div class="row">
+            {% for item in summary_data %}
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            {% if item.category == '餐饮' %}
+                                <div class="display-4 text-danger">🍜</div>
+                            {% elif item.category == '交通' %}
+                                <div class="display-4 text-info">🚗</div>
+                            {% elif item.category == '购物' %}
+                                <div class="display-4 text-warning">🛒</div>
+                            {% elif item.category == '娱乐' %}
+                                <div class="display-4 text-success">🎮</div>
+                            {% elif item.category == '住房' %}
+                                <div class="display-4 text-secondary">🏠</div>
+                            {% else %}
+                                <div class="display-4 text-muted">📦</div>
+                            {% endif %}
+                            <h5 class="mt-2">{{ item.category }}</h5>
+                            <p class="text-danger fw-bold fs-4 mb-0">¥{{ "%.2f"|format(item.total) }}</p>
+                            {% if monthly_total > 0 %}
+                                <p class="text-muted small mt-1 mb-0">
+                                    占比：{{ "%.1f"|format(item.total / monthly_total * 100) }}%
+                                </p>
+                                <div class="progress mt-2" style="height: 8px;">
+                                    <div class="progress-bar bg-primary" 
+                                         style="width: {{ item.total / monthly_total * 100 }}%"></div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">📈 分类明细</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 30%">分类</th>
+                            <th style="width: 30%">支出金额</th>
+                            <th style="width: 40%">占比</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in summary_data %}
+                        <tr>
+                            <td>{{ item.category }}</td>
+                            <td class="text-danger fw-bold">¥{{ "%.2f"|format(item.total) }}</td>
+                            <td>
+                                {% if monthly_total > 0 %}
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress flex-grow-1 me-2" style="height: 10px;">
+                                            <div class="progress-bar bg-primary" 
+                                                 style="width: {{ item.total / monthly_total * 100 }}%"></div>
+                                        </div>
+                                        <span class="text-muted small" style="width: 50px;">
+                                            {{ "%.1f"|format(item.total / monthly_total * 100) }}%
+                                        </span>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        <tr class="table-info fw-bold">
+                            <td>合计</td>
+                            <td class="text-danger">¥{{ "%.2f"|format(monthly_total) }}</td>
+                            <td>100.0%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <p class="text-muted mb-0">{{ selected_month.replace('-', '年') }}月 暂无支出记录</p>
+        </div>
+    {% endif %}
+{% else %}
+    <div class="text-center py-5">
+        <p class="text-muted mb-0">还没有支出记录，快去<a href="{{ url_for('index') }}">记一笔</a>吧！</p>
+    </div>
+{% endif %}
+{% endblock %}
