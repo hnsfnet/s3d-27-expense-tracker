@@ -12,7 +12,7 @@
 
 <div class="card mb-4">
     <div class="card-header bg-primary text-white">
-        <h5 class="mb-0">✏️ 记一笔</h5>
+        <h5 class="mb-0">记一笔</h5>
     </div>
     <div class="card-body">
         <form action="{{ url_for('add_expense') }}" method="POST" class="row g-3">
@@ -24,7 +24,7 @@
                 <label class="form-label">分类</label>
                 <select class="form-select" name="category" required>
                     {% for cat in categories %}
-                        <option value="{{ cat }}">{{ cat }}</option>
+                        <option value="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -45,7 +45,7 @@
 
 <div class="card">
     <div class="card-header bg-light">
-        <h5 class="mb-0">📋 支出记录</h5>
+        <h5 class="mb-0">支出记录</h5>
     </div>
     <div class="card-body p-0">
         {% if expenses %}
@@ -53,7 +53,7 @@
                 <table class="table table-hover mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th style="width: 12%">时间</th>
+                            <th style="width: 15%">时间</th>
                             <th style="width: 12%">金额</th>
                             <th style="width: 12%">分类</th>
                             <th>备注</th>
@@ -64,25 +64,15 @@
                         {% for exp in expenses %}
                         <tr>
                             <td class="text-muted small">
-                                {{ exp.spent_at.replace('T', ' ') }}
+                                {{ exp.spent_at_display }}
                             </td>
                             <td class="text-danger fw-bold">
                                 ¥{{ "%.2f"|format(exp.amount) }}
                             </td>
                             <td>
-                                {% if exp.category == '餐饮' %}
-                                    <span class="badge bg-danger">🍜 {{ exp.category }}</span>
-                                {% elif exp.category == '交通' %}
-                                    <span class="badge bg-info">🚗 {{ exp.category }}</span>
-                                {% elif exp.category == '购物' %}
-                                    <span class="badge bg-warning text-dark">🛒 {{ exp.category }}</span>
-                                {% elif exp.category == '娱乐' %}
-                                    <span class="badge bg-success">🎮 {{ exp.category }}</span>
-                                {% elif exp.category == '住房' %}
-                                    <span class="badge bg-secondary">🏠 {{ exp.category }}</span>
-                                {% else %}
-                                    <span class="badge bg-secondary">📦 {{ exp.category }}</span>
-                                {% endif %}
+                                <span class="badge bg-{{ exp.category_color }}">
+                                    {{ exp.category_icon }} {{ exp.category_name }}
+                                </span>
                             </td>
                             <td>{{ exp.note or '-' }}</td>
                             <td>

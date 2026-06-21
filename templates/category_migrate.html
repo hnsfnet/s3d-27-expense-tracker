@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}分类迁移 - 个人记账本{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2>分类迁移确认</h2>
+        <p class="text-muted">删除分类前需要迁移关联的支出记录</p>
+    </div>
+</div>
+
+<div class="card border-danger mb-4">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0">删除确认</h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <p class="mb-0">
+                <strong>注意：</strong> 分类「<strong>{{ old_category.name }}</strong>」
+                目前关联了 <strong class="text-danger">{{ expense_count }}</strong> 笔支出记录和若干预算设置。
+                删除前需要将这些记录迁移到其他分类。
+            </p>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0">要删除的分类</h6>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="display-4 mb-2">{{ old_category.icon }}</div>
+                        <h5 class="mb-0 text-danger">{{ old_category.name }}</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0">选择目标分类</h6>
+                    </div>
+                    <div class="card-body">
+                        <form action="{{ url_for('category_delete', cat_id=old_category.id) }}" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label">迁移到：</label>
+                                <select class="form-select" name="new_category_id" required size="{{ categories|length if categories|length < 8 else 8 }}">
+                                    {% for cat in categories %}
+                                        <option value="{{ cat.id }}">
+                                            {{ cat.icon }} {{ cat.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-danger flex-grow-1">
+                                    确认迁移并删除
+                                </button>
+                                <a href="{{ url_for('categories_manage') }}" class="btn btn-secondary">
+                                    取消
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

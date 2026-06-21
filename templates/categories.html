@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}分类管理 - 个人记账本{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>分类管理</h2>
+        <p class="text-muted">管理支出分类，删除分类前会检查是否有引用记录</p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">添加新分类</h5>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('category_add') }}" method="POST" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">分类名称</label>
+                <input type="text" class="form-control" name="name" placeholder="例如：医疗、教育..." required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">图标</label>
+                <input type="text" class="form-control" name="icon" placeholder="emoji" value="📦">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">颜色</label>
+                <select class="form-select" name="color">
+                    <option value="primary">蓝色</option>
+                    <option value="secondary">灰色</option>
+                    <option value="success">绿色</option>
+                    <option value="danger">红色</option>
+                    <option value="warning">黄色</option>
+                    <option value="info">青色</option>
+                    <option value="dark">深色</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">添加分类</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">已有分类</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 15%">图标</th>
+                        <th>分类名称</th>
+                        <th style="width: 15%">关联记录数</th>
+                        <th style="width: 15%">颜色</th>
+                        <th style="width: 15%">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in categories %}
+                    <tr>
+                        <td>
+                            <span class="display-5">{{ cat.icon }}</span>
+                        </td>
+                        <td>
+                            <h6 class="mb-0">{{ cat.name }}</h6>
+                        </td>
+                        <td>
+                            {% if cat.expense_count > 0 %}
+                                <span class="badge bg-info">{{ cat.expense_count }} 笔</span>
+                            {% else %}
+                                <span class="text-muted">无</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ cat.color }}">{{ cat.color }}</span>
+                        </td>
+                        <td>
+                            {% if cat.expense_count > 0 %}
+                                <form action="{{ url_for('category_delete', cat_id=cat.id) }}" method="POST">
+                                    <input type="hidden" name="new_category_id" value="">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                            title="删除时需要选择迁移目标分类">
+                                        删除
+                                    </button>
+                                </form>
+                            {% else %}
+                                <form action="{{ url_for('category_delete', cat_id=cat.id) }}" method="POST"
+                                      onsubmit="return confirm('确定删除分类「{{ cat.name }}」吗？');">
+                                    <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

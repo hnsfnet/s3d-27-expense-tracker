@@ -29,7 +29,7 @@
 {% if selected_month %}
     <div class="card mb-4">
         <div class="card-header bg-info text-white">
-            <h5 class="mb-0">📊 {{ selected_month.replace('-', '年') }}月 支出统计</h5>
+            <h5 class="mb-0">{{ selected_month.replace('-', '年') }}月 支出统计</h5>
         </div>
         <div class="card-body">
             <h3 class="text-center mb-0">
@@ -42,7 +42,7 @@
         <div class="col-md-6">
             <div class="card h-100">
                 <div class="card-header bg-light">
-                    <h5 class="mb-0">🥧 分类占比</h5>
+                    <h5 class="mb-0">分类占比</h5>
                 </div>
                 <div class="card-body d-flex align-items-center justify-content-center">
                     <canvas id="pieChart" style="max-width: 300px; max-height: 300px;"></canvas>
@@ -52,7 +52,7 @@
         <div class="col-md-6">
             <div class="card h-100">
                 <div class="card-header bg-light">
-                    <h5 class="mb-0">📈 近6个月趋势</h5>
+                    <h5 class="mb-0">近6个月趋势</h5>
                 </div>
                 <div class="card-body">
                     <canvas id="trendChart" style="max-height: 300px;"></canvas>
@@ -67,19 +67,7 @@
                 <div class="col-md-4 mb-3">
                     <div class="card h-100 {% if item.over_budget %}border-danger{% endif %}">
                         <div class="card-body text-center">
-                            {% if item.category == '餐饮' %}
-                                <div class="display-4 text-danger">🍜</div>
-                            {% elif item.category == '交通' %}
-                                <div class="display-4 text-info">🚗</div>
-                            {% elif item.category == '购物' %}
-                                <div class="display-4 text-warning">🛒</div>
-                            {% elif item.category == '娱乐' %}
-                                <div class="display-4 text-success">🎮</div>
-                            {% elif item.category == '住房' %}
-                                <div class="display-4 text-secondary">🏠</div>
-                            {% else %}
-                                <div class="display-4 text-muted">📦</div>
-                            {% endif %}
+                            <div class="display-4 text-{{ item.color }}">{{ item.icon }}</div>
                             <h5 class="mt-2">{{ item.category }}</h5>
                             <p class="text-danger fw-bold fs-4 mb-0">¥{{ "%.2f"|format(item.total) }}</p>
                             <p class="text-muted small mb-1">
@@ -87,7 +75,7 @@
                             </p>
                             {% if item.over_budget %}
                                 <p class="text-danger fw-bold small mb-0">
-                                    ⚠️ 已超支 ¥{{ "%.2f"|format(-item.remaining) }}
+                                    已超支 ¥{{ "%.2f"|format(-item.remaining) }}
                                 </p>
                             {% else %}
                                 <p class="text-success small mb-0">
@@ -99,9 +87,11 @@
                                     占比：{{ "%.1f"|format(item.total / monthly_total * 100) if item.total > 0 else 0 }}%
                                 </p>
                                 <div class="progress mt-2" style="height: 8px;">
-                                    {% set percent = (item.total / item.budget * 100) if item.budget > 0 else 100 %}
-                                    {% if percent > 100 %}
-                                        {% set percent = 100 %}
+                                    {% if item.budget > 0 %}
+                                        {% set percent = (item.total / item.budget * 100) if item.budget > 0 else 100 %}
+                                        {% if percent > 100 %}{% set percent = 100 %}{% endif %}
+                                    {% else %}
+                                        {% set percent = 0 %}
                                     {% endif %}
                                     <div class="progress-bar {% if item.over_budget %}bg-danger{% else %}bg-primary{% endif %}" 
                                          style="width: {{ percent }}%"></div>
@@ -115,7 +105,7 @@
 
         <div class="card mt-4">
             <div class="card-header bg-light">
-                <h5 class="mb-0">📋 分类明细</h5>
+                <h5 class="mb-0">分类明细</h5>
             </div>
             <div class="card-body p-0">
                 <table class="table table-hover mb-0">
@@ -131,7 +121,7 @@
                     <tbody>
                         {% for item in summary_data %}
                         <tr class="{% if item.over_budget %}table-danger{% endif %}">
-                            <td>{{ item.category }}</td>
+                            <td>{{ item.icon }} {{ item.category }}</td>
                             <td class="text-danger fw-bold">¥{{ "%.2f"|format(item.total) }}</td>
                             <td>¥{{ "%.2f"|format(item.budget) }}</td>
                             <td class="{% if item.over_budget %}text-danger fw-bold{% else %}text-success{% endif %}">
@@ -142,9 +132,7 @@
                                     <div class="d-flex align-items-center">
                                         <div class="progress flex-grow-1 me-2" style="height: 10px;">
                                             {% set percent = (item.total / item.budget * 100) if item.budget > 0 else 100 %}
-                                            {% if percent > 100 %}
-                                                {% set percent = 100 %}
-                                            {% endif %}
+                                            {% if percent > 100 %}{% set percent = 100 %}{% endif %}
                                             <div class="progress-bar {% if item.over_budget %}bg-danger{% else %}bg-primary{% endif %}" 
                                                  style="width: {{ percent }}%"></div>
                                         </div>
@@ -183,19 +171,20 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 (function() {
-    const categoryColors = {
-        '餐饮': '#dc3545',
-        '交通': '#0dcaf0',
-        '购物': '#ffc107',
-        '娱乐': '#198754',
-        '住房': '#6c757d',
-        '其他': '#adb5bd'
+    const colorMap = {
+        'primary': '#0d6efd',
+        'secondary': '#6c757d',
+        'success': '#198754',
+        'danger': '#dc3545',
+        'warning': '#ffc107',
+        'info': '#0dcaf0',
+        'dark': '#212529'
     };
 
     const summaryData = {{ summary_data|tojson|safe }};
     const pieLabels = summaryData.filter(function(d) { return d.total > 0; }).map(function(d) { return d.category; });
-    const pieValues = summaryData.filter(function(d) { return d.total > 0; }).map(function(d) { return d.total.toFixed(2); });
-    const pieColors = pieLabels.map(function(cat) { return categoryColors[cat] || '#adb5bd'; });
+    const pieValues = summaryData.filter(function(d) { return d.total > 0; }).map(function(d) { return Number(Number(d.total).toFixed(2)); });
+    const pieColors = summaryData.filter(function(d) { return d.total > 0; }).map(function(d) { return colorMap[d.color] || '#adb5bd'; });
 
     const pieCtx = document.getElementById('pieChart');
     if (pieCtx && pieValues.length > 0) {
@@ -224,7 +213,7 @@
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                return context.label + ': ¥' + context.parsed;
+                                return context.label + ': ¥' + Number(context.parsed).toFixed(2);
                             }
                         }
                     }
@@ -240,7 +229,7 @@
         const parts = d.month.split('-');
         return parts[0] + '年' + parseInt(parts[1]) + '月';
     });
-    const trendValues = trendData.map(function(d) { return d.total.toFixed(2); });
+    const trendValues = trendData.map(function(d) { return Number(Number(d.total).toFixed(2)); });
 
     const trendCtx = document.getElementById('trendChart');
     if (trendCtx) {
@@ -271,7 +260,7 @@
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                return '支出: ¥' + context.parsed.y;
+                                return '支出: ¥' + Number(context.parsed.y).toFixed(2);
                             }
                         }
                     }
