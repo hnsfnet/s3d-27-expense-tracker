@@ -15,7 +15,7 @@
         <h5 class="mb-0">添加新分类</h5>
     </div>
     <div class="card-body">
-        <form action="{{ url_for('category_add') }}" method="POST" class="row g-3">
+        <form action="{{ url_for('main.category_add') }}" method="POST" class="row g-3">
             <div class="col-md-4">
                 <label class="form-label">分类名称</label>
                 <input type="text" class="form-control" name="name" placeholder="例如：医疗、教育..." required>
@@ -80,7 +80,7 @@
                         </td>
                         <td>
                             {% if cat.expense_count > 0 %}
-                                <form action="{{ url_for('category_delete', cat_id=cat.id) }}" method="POST">
+                                <form action="{{ url_for('main.category_delete', cat_id=cat.id) }}" method="POST">
                                     <input type="hidden" name="new_category_id" value="">
                                     <button type="submit" class="btn btn-sm btn-outline-danger" 
                                             title="删除时需要选择迁移目标分类">
@@ -88,7 +88,7 @@
                                     </button>
                                 </form>
                             {% else %}
-                                <form action="{{ url_for('category_delete', cat_id=cat.id) }}" method="POST"
+                                <form action="{{ url_for('main.category_delete', cat_id=cat.id) }}" method="POST"
                                       onsubmit="return confirm('确定删除分类「{{ cat.name }}」吗？');">
                                     <button type="submit" class="btn btn-sm btn-danger">删除</button>
                                 </form>

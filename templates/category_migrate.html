@@ -41,7 +41,7 @@
                         <h6 class="mb-0">选择目标分类</h6>
                     </div>
                     <div class="card-body">
-                        <form action="{{ url_for('category_delete', cat_id=old_category.id) }}" method="POST">
+                        <form action="{{ url_for('main.category_delete', cat_id=old_category.id) }}" method="POST">
                             <div class="mb-3">
                                 <label class="form-label">迁移到：</label>
                                 <select class="form-select" name="new_category_id" required size="{{ categories|length if categories|length < 8 else 8 }}">
@@ -56,7 +56,7 @@
                                 <button type="submit" class="btn btn-danger flex-grow-1">
                                     确认迁移并删除
                                 </button>
-                                <a href="{{ url_for('categories_manage') }}" class="btn btn-secondary">
+                                <a href="{{ url_for('main.categories_manage') }}" class="btn btn-secondary">
                                     取消
                                 </a>
                             </div>

@@ -9,13 +9,13 @@
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
         <div class="container">
-            <a class="navbar-brand" href="{{ url_for('index') }}">💰 个人记账本</a>
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">💰 个人记账本</a>
             <div class="navbar-nav">
-                <a class="nav-link" href="{{ url_for('index') }}">支出流水</a>
-                <a class="nav-link" href="{{ url_for('summary') }}">月度汇总</a>
-                <a class="nav-link" href="{{ url_for('budget') }}">预算设置</a>
-                <a class="nav-link" href="{{ url_for('categories_manage') }}">分类管理</a>
-                <a class="nav-link" href="{{ url_for('import_csv') }}">CSV导入</a>
+                <a class="nav-link" href="{{ url_for('main.index') }}">支出流水</a>
+                <a class="nav-link" href="{{ url_for('main.summary') }}">月度汇总</a>
+                <a class="nav-link" href="{{ url_for('main.budget') }}">预算设置</a>
+                <a class="nav-link" href="{{ url_for('main.categories_manage') }}">分类管理</a>
+                <a class="nav-link" href="{{ url_for('main.import_csv') }}">CSV导入</a>
             </div>
         </div>
     </nav>

@@ -9,7 +9,7 @@
         <p class="text-muted">设置每个分类的月度预算上限</p>
     </div>
     <div class="col-md-4 d-flex align-items-center justify-content-end">
-        <form action="{{ url_for('budget') }}" method="GET" class="d-flex">
+        <form action="{{ url_for('main.budget') }}" method="GET" class="d-flex">
             <select class="form-select me-2" name="month" onchange="this.form.submit()">
                 {% for m in months %}
                     <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>
@@ -26,7 +26,7 @@
         <h5 class="mb-0">🎯 {{ selected_month.replace('-', '年') }}月 预算设置</h5>
     </div>
     <div class="card-body">
-        <form action="{{ url_for('budget', month=selected_month) }}" method="POST">
+        <form action="{{ url_for('main.budget', month=selected_month) }}" method="POST">
             <div class="row g-3">
                 {% for item in budget_data %}
                     <div class="col-md-4">

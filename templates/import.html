@@ -15,7 +15,7 @@
         <h5 class="mb-0">📤 上传 CSV 文件</h5>
     </div>
     <div class="card-body">
-        <form action="{{ url_for('import_csv') }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ url_for('main.import_csv') }}" method="POST" enctype="multipart/form-data">
             <div class="mb-3">
                 <label for="csvFile" class="form-label">选择 CSV 文件</label>
                 <input type="file" class="form-control" id="csvFile" name="csv_file" accept=".csv" required>
