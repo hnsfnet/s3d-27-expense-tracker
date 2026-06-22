@@ -1,4 +1,4 @@
-from flask import render_template, request, redirect, url_for, flash, Blueprint
+from flask import render_template, request, redirect, url_for, flash, Blueprint, abort
 
 from services import (
     DateTimeService, CategoryService, ExpenseService,
@@ -30,6 +30,11 @@ def add_expense():
     note = request.form.get('note', '').strip()
     spent_at = request.form.get('spent_at')
 
+    if not amount_raw or amount_raw.strip() == '':
+        abort(400, description='金额不能为空')
+    if category_id is None:
+        abort(400, description='请选择有效的分类')
+
     try:
         expense = ExpenseService.add(amount_raw, category_id, note, spent_at)
         flash(
@@ -37,7 +42,7 @@ def add_expense():
             'success'
         )
     except ValueError as e:
-        flash(str(e), 'danger')
+        abort(400, description=str(e))
 
     return redirect(url_for('main.index'))
 
@@ -50,8 +55,8 @@ def delete_expense(expense_id):
             f'已删除：¥{format_money(expense["amount"])} - {expense["category_name"]}',
             'success'
         )
-    except ValueError as e:
-        flash(str(e), 'danger')
+    except ValueError:
+        abort(404, description='记录不存在')
 
     return redirect(url_for('main.index'))
 

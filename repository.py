@@ -1,10 +1,22 @@
 import sqlite3
+from threading import local
 from config import Config
 from money import round_money, to_decimal
 
 
+_thread_local = local()
+
+
+def set_db_path(path):
+    _thread_local.db_path = path
+
+
+def get_db_path():
+    return getattr(_thread_local, 'db_path', None) or Config.DATABASE_PATH
+
+
 def get_db():
-    conn = sqlite3.connect(Config.DATABASE_PATH)
+    conn = sqlite3.connect(get_db_path())
     conn.row_factory = sqlite3.Row
     return conn
 
